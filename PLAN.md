@@ -47,6 +47,13 @@ Decisions made during planning (not asked, easy to change):
   "Carry on talking there.", "Can't reach the string." / "Check your connection and try again.",
   "Cut the string? This closes the room for both of you." / "Keep talking" / "Cut", and the server's
   "Slow down a little." and "Too many rooms right now. Try again in a minute."
+- **Bubble timing:** your bubble shows the moment you send; your friend's pops in when its ball lands
+  on your can (~1s). Bubbles are ordered by server time, so a late landing still sits where it was sent.
+- **Spring:** pulling tight uses the guide's formula with damping 0.75 (not 0.9), because 0.9 bows the
+  string 19px above straight and swings 3 times, against the guide's "one overshoot". Going slack uses a
+  softer spring (pull 0.012, damping 0.82, ~0.9s) for the guide's "slowly sags back".
+- **Wiggle:** only "Copy link" while waiting, until it's used.
+- **Hidden tabs:** no balls and no animation; the string jumps to its final shape.
 - **Heartbeat:** the server pings every 25s so dead connections are noticed and Render's idle
   timeout doesn't drop a quiet chat.
 - **Logo:** no logo files were supplied, so the can mark is redrawn as inline SVG from the guide's
@@ -84,7 +91,7 @@ Decisions made during planning (not asked, easy to change):
 | Client → server | Meaning |
 |---|---|
 | `{t:"make"}` | Make a room. Reply: `room {id, key, seat:1}` |
-| `{t:"join", id, key?}` | Take or retake a seat |
+| `{t:"join", id, key?, name?}` | Take or retake a seat (a name here is set before the friend is told) |
 | `{t:"name", name}` | Set or change my name |
 | `{t:"say", text}` | Send a message |
 | `{t:"typing", on}` | Started / stopped typing (stop 260ms after the last key) |
@@ -191,7 +198,7 @@ tincan/
 2. **Server** ✅: `rooms.js` + tests (make, join, rejoin with key, third person refused, grace
    timer, cut, caps), then `server.js` → verify: two `wscat` terminals can talk
 3. **Page** ✅: screens, tokens, copy, composer → verify: two browser tabs chat end to end
-4. **String stage**: SVG cans, spring, all states, reduced motion → verify: every state seen in the browser
+4. **String stage** ✅: SVG cans, spring, all states, reduced motion → verify: every state seen in the browser
 5. **Polish**: dark mode, OG image, phone layout, focus and keyboard pass
 6. **Ship**: deploy to Render, check the free tier's WebSocket idle behaviour, test with a friend on another network
 

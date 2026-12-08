@@ -142,6 +142,10 @@ h1, h2, p { margin: 0; }
 .can-text { font: 700 18px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 .string { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
 .friend-can { transition: opacity 200ms; }
+.ball-you { fill: var(--you); stroke: var(--line); stroke-width: 2; }
+.ball-friend { fill: var(--friend); stroke: var(--line); stroke-width: 2; }
+.halo-you { fill: var(--you); opacity: 0.25; }
+.halo-friend { fill: var(--friend); opacity: 0.25; }
 .friend-can.away { opacity: 0.3; }
 
 /* Chat pane */
@@ -185,8 +189,8 @@ h1, h2, p { margin: 0; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.bubble.you { align-self: flex-end; background: var(--you); color: var(--on-you); border-bottom-right-radius: var(--radius-tail); }
-.bubble.friend { align-self: flex-start; background: var(--mist); color: var(--ink); border-bottom-left-radius: var(--radius-tail); }
+.bubble.you { transform-origin: bottom right; align-self: flex-end; background: var(--you); color: var(--on-you); border-bottom-right-radius: var(--radius-tail); }
+.bubble.friend { transform-origin: bottom left; align-self: flex-start; background: var(--mist); color: var(--ink); border-bottom-left-radius: var(--radius-tail); }
 .composer { display: flex; gap: 12px; padding: 14px 20px; border-top: 2px solid var(--line); }
 .composer .field { max-width: none; flex: 1; }
 
@@ -195,7 +199,7 @@ h1, h2, p { margin: 0; }
   position: fixed;
   left: 50%;
   bottom: 24px;
-  transform: translateX(-50%);
+  translate: -50% 0; /* not transform, so the pop animation can scale it */
   padding: 10px 20px;
   border: 2px solid var(--line);
   border-radius: 999px;
@@ -214,6 +218,14 @@ h1, h2, p { margin: 0; }
 }
 .dialog::backdrop { background: rgb(20 33 61 / 0.4); }
 
+/* Motion (guide: Timing) */
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.pop { animation: pop 450ms cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.fade { animation: fade-in 200ms ease; }
+.wiggle { animation: wiggle 1.6s ease-in-out infinite; }
+
 @media (max-width: 600px) {
   body { padding: 12px 16px 20px; }
   .display-xl { font-size: 56px; letter-spacing: -1px; }
@@ -226,4 +238,6 @@ h1, h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .btn:hover:not(:disabled) { transition: none; transform: none; }
   .btn:active:not(:disabled) { transform: none; }
+  .pop { animation: fade-in 150ms ease both; }
+  .wiggle { animation: none; }
 }

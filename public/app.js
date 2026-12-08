@@ -2,7 +2,7 @@
 import { createStage } from './stage.js';
 
 const $ = (s) => document.querySelector(s);
-const setStage = createStage($('#stage'));
+const stage = createStage($('#stage'));
 const SCREENS = ['landing', 'pickup', 'room', 'ended'];
 const TYPING_STOP_MS = 260;
 
@@ -12,10 +12,11 @@ let ended = false; // true once the room is gone, so we stop reconnecting
 let connected = false;
 let everConnected = false;
 let retries = 0;
-let pendingName = null;
 let room = { id: null, friend: null };
 let typingOn = false;
 let typingTimer = null;
+let copied = false; // stops the Copy link wiggle once used
+let lastPopAt = 0;
 
 // localStorage can throw (private mode, blocked storage); the app still works without it.
 const store = {
@@ -32,11 +33,25 @@ function show(name) {
   $('#cut-open').hidden = name !== 'room';
 }
 
+// Restart a CSS animation on an element that may already have it.
+function replay(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function setText(el, text) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  replay(el, 'fade');
+}
+
 let toastTimer;
 function toast(text) {
   const t = $('#toast');
   t.textContent = text;
   t.hidden = false;
+  replay(t, 'pop');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 3000);
 }
@@ -77,7 +92,7 @@ function endWith(title, helper, button = true) {
   $('#ended-title').textContent = title;
   $('#ended-helper').textContent = helper;
   $('#again').hidden = !button;
-  setStage({ state: 'cut', friendName: room.friend?.name });
+  stage.set({ state: 'cut', friendName: room.friend?.name });
   show('ended');
 }
 
@@ -85,6 +100,7 @@ function endWith(title, helper, button = true) {
 const on = {
   room(m) {
     const wasBack = everConnected && !connected;
+    if (m.id !== room.id) copied = false;
     connected = everConnected = true;
     retries = 0;
     room = { id: m.id, friend: m.friend };
@@ -93,12 +109,8 @@ const on = {
     if (location.pathname !== `/r/${m.id}`) history.replaceState(null, '', `/r/${m.id}`);
     $('#link-text').textContent = `${location.host}/r/${m.id}`;
     $('#my-name').value = m.name;
-    if (pendingName) {
-      send({ t: 'name', name: pendingName });
-      pendingName = null;
-    }
     $('#messages').replaceChildren();
-    for (const h of m.history) addBubble(h.from, h.text);
+    for (const h of m.history) addBubble(h.from, h.text, h.at, false); // no popping a whole history at once
     setTyping(false);
     if (wasBack) toast('Back on the string.');
     show('room');
@@ -112,8 +124,14 @@ const on = {
     render();
   },
   say(m) {
-    addBubble(m.from, m.text);
-    if (m.from === 'friend') setTyping(false);
+    // Your bubble shows now; theirs pops in when the ball lands on your can.
+    if (m.from === 'you') {
+      addBubble('you', m.text, m.at);
+      stage.carry('you');
+    } else {
+      setTyping(false);
+      stage.carry('friend', () => addBubble('friend', m.text, m.at));
+    }
   },
   typing(m) { setTyping(m.on); },
   oops(m) { toast(m.msg); },
@@ -129,13 +147,16 @@ const on = {
 function render() {
   const friend = room.friend;
   const status = $('#status'), helper = $('#helper');
-  helper.textContent = '';
-  if (!connected) status.textContent = 'The string went slack. Trying to reconnect…';
+  let statusText, helperText = '';
+  if (!connected) statusText = 'The string went slack. Trying to reconnect…';
   else if (!friend) {
-    status.textContent = 'Waiting on the other can…';
-    helper.textContent = 'Share the link. The string pulls tight when your friend picks up.';
-  } else if (friend.online) status.textContent = 'Connected. The string is tight.';
-  else status.textContent = `${capitalize(friendName())} put the can down.`;
+    statusText = 'Waiting on the other can…';
+    helperText = 'Share the link. The string pulls tight when your friend picks up.';
+  } else if (friend.online) statusText = 'Connected. The string is tight.';
+  else statusText = `${capitalize(friendName())} put the can down.`;
+  setText(status, statusText);
+  setText(helper, helperText);
+  $('#copy').classList.toggle('wiggle', connected && !friend && !copied);
 
   $('#invite').hidden = !!friend; // the name box is for while you wait; the link chip always shows
   $('#empty').textContent = friend ? '' : `${capitalize(friendName())} hasn't picked up yet.`;
@@ -143,15 +164,26 @@ function render() {
   const canTalk = connected && !!friend;
   $('#text').disabled = $('#composer button').disabled = !canTalk;
   const here = connected && !!friend?.online;
-  setStage({ state: here ? 'taut' : 'slack', friendName: friend?.name, friendHere: here });
+  stage.set({ state: here ? 'taut' : 'slack', friendName: friend?.name, friendHere: here });
 }
 
-function addBubble(from, text) {
+// Bubbles are placed by server time, so a message that lands late still sits where it was sent.
+function addBubble(from, text, at, animate = true) {
   const li = document.createElement('li');
   li.className = `bubble ${from}`;
+  li.dataset.at = at;
   li.textContent = text;
+  if (animate) {
+    // One thing bounces at a time: stagger pops 60ms apart.
+    const now = performance.now();
+    const delay = Math.max(0, lastPopAt + 60 - now);
+    lastPopAt = now + delay;
+    li.style.animationDelay = `${delay}ms`;
+    li.classList.add('pop');
+  }
   const list = $('#messages');
-  list.append(li);
+  const later = [...list.children].find((b) => Number(b.dataset.at) > at);
+  list.insertBefore(li, later ?? null);
   list.scrollTop = list.scrollHeight;
 }
 
@@ -159,6 +191,7 @@ function setTyping(on) {
   const t = $('#typing');
   t.textContent = `${capitalize(friendName())} is talking…`;
   t.hidden = !on;
+  stage.typing('friend', on);
 }
 
 // What the person does
@@ -171,8 +204,7 @@ $('#again').onclick = () => {
 
 $('#pickup-form').onsubmit = (e) => {
   e.preventDefault();
-  pendingName = $('#pickup-name').value.trim() || null;
-  start({ t: 'join', id: location.pathname.slice(3) });
+  start({ t: 'join', id: location.pathname.slice(3), name: $('#pickup-name').value });
 };
 
 $('#my-name').onchange = (e) => send({ t: 'name', name: e.target.value });
@@ -180,6 +212,8 @@ $('#my-name').onchange = (e) => send({ t: 'name', name: e.target.value });
 $('#copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(`${location.origin}/r/${room.id}`);
+    copied = true;
+    $('#copy').classList.remove('wiggle');
     $('#copy').textContent = 'Copied!';
     setTimeout(() => ($('#copy').textContent = 'Copy link'), 1500);
   } catch {
@@ -198,11 +232,13 @@ $('#composer').onsubmit = (e) => {
 
 $('#text').oninput = () => {
   if (!typingOn) send({ t: 'typing', on: (typingOn = true) });
+  stage.typing('you', true);
   clearTimeout(typingTimer);
   typingTimer = setTimeout(stopTyping, TYPING_STOP_MS);
 };
 function stopTyping() {
   clearTimeout(typingTimer);
+  stage.typing('you', false);
   if (typingOn) send({ t: 'typing', on: (typingOn = false) });
 }
 
@@ -217,7 +253,7 @@ $('#cut-dialog').onclose = () => {
 // First load: landing, a room we hold a seat in, or a link someone sent us.
 const id = location.pathname.match(/^\/r\/([a-z0-9]{10})$/)?.[1];
 const key = id && store.get(id);
-setStage({ state: 'slack' });
+stage.set({ state: 'slack' });
 if (!id) show('landing');
 else if (key) start({ t: 'join', id, key });
 else show('pickup');

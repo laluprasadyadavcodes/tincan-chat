@@ -78,6 +78,8 @@ export function createRooms(send) {
       let i = typeof msg.key === 'string' ? room.seats.findIndex((s) => s?.key === msg.key) : -1;
       if (i < 0 && !room.seats[1]) room.seats[(i = 1)] = newSeat();
       if (i < 0) return send(conn, { t: 'cut' }); // link already used
+      // The name comes with the join so "Sam picked up." is right the first time.
+      if (typeof msg.name === 'string') room.seats[i].name = msg.name.trim().slice(0, MAX_NAME);
       return attach(conn, room, i);
     }
 

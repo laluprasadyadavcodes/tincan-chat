@@ -243,6 +243,17 @@ test('names: trimmed, capped at 20, shown to the friend and kept on refresh', ()
   assert.equal(last(b2).name, 'Samantha Montgomery-Smith'.slice(0, MAX_NAME));
 });
 
+test('a name sent with the join is in the very first "picked up" message', () => {
+  const r = setup(), a = conn(), b = conn();
+  r.handle(a, { t: 'make' }, 0);
+  r.handle(b, { t: 'join', id: a.got[0].id, name: '  Sam ' }, 0);
+  assert.deepEqual(last(a), { t: 'friend', name: 'Sam', online: true });
+  assert.equal(last(b).name, 'Sam');
+  const c = conn(); // a refused third person's name changes nothing
+  r.handle(c, { t: 'join', id: a.got[0].id, name: 'Mallory' }, 0);
+  assert.equal(last(a).name, 'Sam');
+});
+
 test('a connection already in a room cannot make or join another', () => {
   const r = setup();
   const { a } = pair(r);
