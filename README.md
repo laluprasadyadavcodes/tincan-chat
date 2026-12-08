@@ -30,8 +30,11 @@ or straight away when someone cuts the string.
 
 ## Status
 
-Milestones 1–3 of [PLAN.md](PLAN.md) are done: the server and the page work end to end.
-Next is the animated string stage.
+Milestones 1–5 of [PLAN.md](PLAN.md) are done: the chat, the animated string, dark mode,
+the link preview and the phone layout. Next is putting it online.
+
+The link preview image `public/og.png` is made from `scripts/og.html`; rebuild it with
+`sh scripts/og.sh` (needs Google Chrome).
 
 ## Fonts
 

@@ -250,6 +250,24 @@ $('#cut-dialog').onclose = () => {
   if ($('#cut-dialog').returnValue === 'cut') send({ t: 'cut' });
 };
 
+// The full hint is cut off at phone width, so phones get the short one.
+const narrow = matchMedia('(max-width: 600px)');
+const setHint = () => ($('#text').placeholder = narrow.matches ? 'Talk into the can' : 'Talk into the can, press Enter');
+narrow.onchange = setHint;
+setHint();
+
+// Light / dark switch. The choice is saved in this browser; index.html applies it on load.
+const root = document.documentElement;
+function labelTheme() {
+  $('#theme').setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+}
+$('#theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('theme', root.dataset.theme);
+  labelTheme();
+};
+labelTheme();
+
 // First load: landing, a room we hold a seat in, or a link someone sent us.
 const id = location.pathname.match(/^\/r\/([a-z0-9]{10})$/)?.[1];
 const key = id && store.get(id);

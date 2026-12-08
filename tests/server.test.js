@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import http from 'node:http';
 import WebSocket from 'ws';
 import { start } from '../server.js';
 
@@ -104,6 +105,7 @@ test('HTTP: the page, room links, styles and fonts are served with the right typ
     ['/style.css', 'text/css'],
     ['/app.js', 'text/javascript'],
     ['/fonts/fredoka.woff2', 'font/woff2'],
+    ['/og.png', 'image/png'],
   ];
   for (const [path, type] of cases) {
     const res = await fetch(`http://${base}${path}`);
@@ -116,5 +118,27 @@ test('HTTP: files outside public/ are never served', async () => {
   for (const path of ['/../package.json', '/..%2fpackage.json', '/server.js', '/r/short', '/nope.html']) {
     const res = await fetch(`http://${base}${path}`);
     assert.equal(res.status, 404, path);
+  }
+});
+
+// fetch() can't set Host, so use node:http.
+function getPage(headers) {
+  return new Promise((resolve, reject) => {
+    http.get(`http://${base}/r/abcde12345`, { headers }, (res) => {
+      let body = '';
+      res.on('data', (c) => (body += c));
+      res.on('end', () => resolve(body));
+    }).on('error', reject);
+  });
+}
+
+test('HTTP: the preview image gets a full address built from the request', async () => {
+  const image = (page) => page.match(/property="og:image" content="([^"]*)"/)[1];
+  assert.equal(image(await getPage({ host: 'tincan.example:8080' })), 'http://tincan.example:8080/og.png');
+  assert.equal(image(await getPage({ host: 'tincan.example', 'x-forwarded-proto': 'https' })), 'https://tincan.example/og.png');
+  assert.equal(image(await getPage({ host: '[::1]:3000' })), 'http://[::1]:3000/og.png');
+  // A host that could break out of the attribute leaves the address relative.
+  for (const host of ['a"b.example', 'a<b>.example', 'x.example/evil', 'a b.example']) {
+    assert.equal(image(await getPage({ host })), '/og.png', host);
   }
 });

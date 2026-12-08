@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The link preview card (public/og.png). Not served; rebuild with scripts/og.sh. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../public/style.css">
+  <style>
+    /* style.css loads fonts from /fonts/, which a file:// page can't reach. */
+    @font-face { font-family: 'Fredoka'; src: url(../public/fonts/fredoka.woff2) format('woff2'); font-weight: 600 700; }
+    @font-face { font-family: 'DM Sans'; src: url(../public/fonts/dm-sans.woff2) format('woff2'); font-weight: 400 700; }
+    html, body { width: 1200px; height: 630px; margin: 0; padding: 0; max-width: none; overflow: hidden; }
+    body { padding: 40px 64px; gap: 0; justify-content: space-between; }
+    .stage svg { max-height: none; }
+    h1 { text-align: center; font-size: 72px; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage"></div>
+  <h1 class="display">Someone wants to talk. Pick up.</h1>
+  <span class="logo">
+    <svg viewBox="0 0 40 40" width="48" height="48" aria-hidden="true">
+      <rect class="mark-body" x="6" y="9" width="22" height="22" rx="5" />
+      <ellipse class="mark-lid" cx="17" cy="9" rx="11" ry="3.5" />
+      <path class="mark-string" d="M17 31 q0 5 7 5 q5 0 10 -2" />
+    </svg>
+    <span style="font-size: 38px">tincan</span>
+  </span>
+  <script type="module">
+    // Reduced motion makes the stage snap straight to tight, with no wobble caught mid-frame.
+    window.matchMedia = (q) => ({ matches: q.includes('reduce') });
+    const { createStage } = await import('../public/stage.js');
+    createStage(document.querySelector('#stage')).set({ state: 'taut', friendHere: true });
+  </script>
+</body>
+</html>

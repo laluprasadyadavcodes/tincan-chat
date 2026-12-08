@@ -54,6 +54,14 @@ Decisions made during planning (not asked, easy to change):
   softer spring (pull 0.012, damping 0.82, ~0.9s) for the guide's "slowly sags back".
 - **Wiggle:** only "Copy link" while waiting, until it's used.
 - **Hidden tabs:** no balls and no animation; the string jumps to its final shape.
+- **Link preview:** title "Someone wants to talk. Pick up.", line "No accounts. No app. Just a link.",
+  the same card for every link (home page included). The server writes the image's full address from
+  each request (WhatsApp and iMessage need one), after checking the address is a plain host.
+- **Dark mode:** a round sun/moon button in the header (every screen) flips light and dark. It starts
+  on the device setting and remembers the choice in this browser (`tincan:theme`); the theme is set
+  before the page paints, so there's no flash. Can labels keep navy text in both modes, because
+  near-white on coral is the guide's "never".
+- **Phone message hint:** "Talk into the can" below 600px wide, where the full line is cut off.
 - **Heartbeat:** the server pings every 25s so dead connections are noticed and Render's idle
   timeout doesn't drop a quiet chat.
 - **Logo:** no logo files were supplied, so the can mark is redrawn as inline SVG from the guide's
@@ -149,7 +157,7 @@ vibration, slack/taut is a 200ms fade, no balls, bubbles fade in over 150ms.
 - Colours only through CSS variables named like the guide's tokens (`--ground`, `--paper`, `--mist`,
   `--ink`, `--ink-soft`, `--line`, `--shadow-ink`, `--you`, `--you-tint`, `--on-you`, `--friend`,
   `--friend-soft`, `--friend-tint`, `--on-friend`, `--tin-*`, `--focus`, `--snap`), with the dark
-  values under `prefers-color-scheme: dark`. `--you` and `--friend` don't change in dark mode.
+  values under `:root[data-theme="dark"]`. `--you` and `--friend` don't change in dark mode.
 - Navy text on coral, white text on blue. Never white on coral.
 - Fredoka 600/700 for headlines, buttons and the status line; DM Sans 400/500/700 for everything
   read. Messages never under 15px. Sentence case everywhere.
@@ -188,8 +196,12 @@ tincan/
 │   ├── app.js         ← socket, screens, chat pane, composer
 │   ├── stage.js       ← SVG cans + string spring
 │   └── og.png         ← 1200×630 link preview card
+├── scripts/
+│   ├── og.html        ← the preview card's source (not served)
+│   └── og.sh          ← rebuilds og.png with headless Chrome
 └── tests/
-    └── rooms.test.js  ← node --test, no extra packages
+    ├── rooms.test.js  ← node --test, no extra packages
+    └── server.test.js ← real sockets and HTTP
 ```
 
 ## 9. Milestones
@@ -199,7 +211,7 @@ tincan/
    timer, cut, caps), then `server.js` → verify: two `wscat` terminals can talk
 3. **Page** ✅: screens, tokens, copy, composer → verify: two browser tabs chat end to end
 4. **String stage** ✅: SVG cans, spring, all states, reduced motion → verify: every state seen in the browser
-5. **Polish**: dark mode, OG image, phone layout, focus and keyboard pass
+5. **Polish** ✅: dark mode, OG image, phone layout, focus and keyboard pass
 6. **Ship**: deploy to Render, check the free tier's WebSocket idle behaviour, test with a friend on another network
 
 ### v1 is "done" when

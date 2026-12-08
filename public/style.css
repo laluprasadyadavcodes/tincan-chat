@@ -1,4 +1,4 @@
-/* Tincan brand tokens (Tincan Brand Guidelines v1). Dark mode comes in milestone 5. */
+/* Tincan brand tokens (Tincan Brand Guidelines v1), light then dark. */
 @font-face { font-family: 'Fredoka'; src: url(/fonts/fredoka.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
 @font-face { font-family: 'DM Sans'; src: url(/fonts/dm-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 
@@ -31,6 +31,24 @@
   --radius-tail: 4px;
   --shadow-pop: 3px 3px 0 var(--shadow-ink);
   --shadow-card: 5px 5px 0 var(--shadow-ink);
+  color-scheme: light;
+}
+
+/* Dark values from the guide. --you, --friend and the can metals stay the same, so a colour
+   means the same person in both modes. index.html sets data-theme from the saved choice or the device. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0f1a2e;
+  --paper: #18243d;
+  --mist: #26324d;
+  --ink: #f2f5fb;
+  --ink-soft: #b6c0d4;
+  --line: #e4e9f3;
+  --shadow-ink: #050a16;
+  --you-tint: #3a1f19;
+  --friend-tint: #1b2350;
+  --focus: #9fb0ff;
+  --snap: #ff8a7a;
 }
 
 * { box-sizing: border-box; }
@@ -66,10 +84,15 @@ h1, h2, p { margin: 0; }
 
 /* Header and logo */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; border-radius: 8px; }
+.logo { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; border-radius: 8px; }
 .logo span { font: 700 26px/1 var(--display); letter-spacing: -0.5px; }
 .mark-body { fill: var(--paper); stroke: var(--line); stroke-width: 3; }
 .mark-lid { fill: var(--you); stroke: var(--line); stroke-width: 3; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+/* Theme switch: a round ghost button showing where it will take you. */
+.btn.icon { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.btn.icon svg { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .btn.icon .moon, :root:not([data-theme="dark"]) .btn.icon .sun { display: none; }
 .mark-string { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
 
 /* Screens */
@@ -139,7 +162,7 @@ h1, h2, p { margin: 0; }
 .can-edge { stroke: var(--line); stroke-width: 2; fill: none; }
 .can-label-you { fill: var(--you); stroke: var(--line); stroke-width: 2; }
 .can-label-friend { fill: var(--friend-soft); stroke: var(--line); stroke-width: 2; }
-.can-text { font: 700 18px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.can-text { font: 700 18px var(--display); fill: var(--on-you); text-anchor: middle; dominant-baseline: central; }
 .string { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
 .friend-can { transition: opacity 200ms; }
 .ball-you { fill: var(--you); stroke: var(--line); stroke-width: 2; }

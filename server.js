@@ -20,12 +20,24 @@ async function serveFile(req, res) {
   const full = join(PUBLIC, file);
   if (!full.startsWith(PUBLIC) || !TYPES[extname(full)]) return notFound(res);
   try {
-    const body = await readFile(full);
+    let body = await readFile(full);
+    if (file === 'index.html') body = body.toString().replace('content="/og.png"', `content="${siteOrigin(req)}/og.png"`);
     res.writeHead(200, { 'content-type': TYPES[extname(full)] });
     res.end(body);
   } catch {
     notFound(res);
   }
+}
+
+// Link previews need the image's full address. Only a plain host gets through, so nothing
+// odd is ever written into the page; anything else leaves the address relative.
+// shortcut: trusts the Host and X-Forwarded-Proto headers, fine while no shared cache sits in
+// front; if a CDN is added, use a fixed PUBLIC_URL setting instead.
+function siteOrigin(req) {
+  const host = req.headers.host ?? '';
+  if (!/^([a-z0-9.-]+|\[[0-9a-f:.]+\])(:\d{1,5})?$/i.test(host)) return '';
+  const https = req.headers['x-forwarded-proto']?.split(',')[0].trim() === 'https';
+  return `${https ? 'https' : 'http'}://${host}`;
 }
 
 function notFound(res) {
