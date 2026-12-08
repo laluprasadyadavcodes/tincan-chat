@@ -61,6 +61,10 @@ Decisions made during planning (not asked, easy to change):
   on the device setting and remembers the choice in this browser (`tincan:theme`); the theme is set
   before the page paints, so there's no flash. Can labels keep navy text in both modes, because
   near-white on coral is the guide's "never".
+- **Separate chat screen** (owner's call after seeing the one-page room): waiting and chat are two
+  screens. The chat appears when the friend picks up and stays while they're away; the link isn't
+  shown there because it no longer lets anyone new in. A half-typed name is still saved on the switch,
+  and the cursor moves to the message box. The chat header uses the friend tint, since it names them.
 - **Phone message hint:** "Talk into the can" below 600px wide, where the full line is cut off.
 - **Heartbeat:** the server pings every 25s so dead connections are noticed and Render's idle
   timeout doesn't drop a quiet chat.
@@ -125,14 +129,14 @@ before passing it on.
 | Screen | What's on it | Copy (from the guide) |
 |---|---|---|
 | Landing | Mint ground, string stage as hero (slack), `display-xl` headline, one coral button | "Make a room." · "No accounts. No app. Just a link." · button "Make a room" |
-| Waiting | String slack, friend's can at 30%, link chip, optional name field | "Waiting on the other can…" · "Share the link. The string pulls tight when your friend picks up." · "Copy link" → "Copied!" |
+| Waiting | Centred: string slack, friend's can at 30%, status, link chip, optional name field | "Waiting on the other can…" · "Share the link. The string pulls tight when your friend picks up." · "Copy link" → "Copied!" |
 | Pick up (friend) | Optional name box with Skip | "Someone wants to talk. Pick up." |
-| Room | String stage (thin band on phones) + one chat pane + composer | "Connected. The string is tight." · toast "Sam picked up." · "Sam is talking…" · placeholder "Talk into the can, press Enter" · "Send" |
+| Chat | Only the chat: the cans as a thin band, one pane filling the window (header = friend's name + status line, "is talking…" on the right), messages, composer pinned at the bottom. No link, name field, big status or footer. Stays here while the friend is away | "Connected. The string is tight." · toast "Sam picked up." · "Sam is talking…" · "Sam put the can down." · placeholder "Talk into the can, press Enter" · "Send" |
 | Cut | String in two halves on the ground, `display` headline, one button | "This string's been cut." · "Rooms close when everyone leaves, and nothing is kept. Make a new one in a second." · "Make a new room" |
 
 Other status lines: friend away "Sam put the can down." · own connection lost "The string went
-slack. Trying to reconnect…" → "Back on the string." · empty chat "Sam hasn't picked up yet."
-Footer everywhere: "Rooms close when everyone leaves. We don't keep your messages."
+slack. Trying to reconnect…" → "Back on the string."
+Footer on every screen except the chat: "Rooms close when everyone leaves. We don't keep your messages."
 
 ## 5. The string stage
 

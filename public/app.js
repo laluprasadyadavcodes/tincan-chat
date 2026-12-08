@@ -1,9 +1,9 @@
-// Tincan page: one WebSocket, five screens. All user text goes in with textContent.
+// Tincan page: one WebSocket, five screens (landing, pickup, waiting, chat, ended). All user text goes in with textContent.
 import { createStage } from './stage.js';
 
 const $ = (s) => document.querySelector(s);
 const stage = createStage($('#stage'));
-const SCREENS = ['landing', 'pickup', 'room', 'ended'];
+const SCREENS = ['landing', 'pickup', 'waiting', 'chat', 'ended'];
 const TYPING_STOP_MS = 260;
 
 let ws = null;
@@ -28,9 +28,19 @@ const store = {
 const friendName = () => room.friend?.name || 'your friend';
 const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
 
+let screen = null;
 function show(name) {
+  if (name === screen) return;
+  // Blur first, while it's still visible, so a half-typed name still fires its change event.
+  document.activeElement?.blur();
+  screen = name;
   for (const s of SCREENS) $(`#${s}`).hidden = s !== name;
-  $('#cut-open').hidden = name !== 'room';
+  const inRoom = name === 'waiting' || name === 'chat';
+  $('#cut-open').hidden = !inRoom;
+  // The chat screen keeps the cans as a thin band and fills the window with the chat.
+  $('#stage').classList.toggle('thin', name === 'chat');
+  document.body.classList.toggle('chatting', name === 'chat');
+  if (name === 'chat' && !$('#text').disabled) $('#text').focus();
 }
 
 // Restart a CSS animation on an element that may already have it.
@@ -113,7 +123,6 @@ const on = {
     for (const h of m.history) addBubble(h.from, h.text, h.at, false); // no popping a whole history at once
     setTyping(false);
     if (wasBack) toast('Back on the string.');
-    show('room');
     render();
   },
   friend(m) {
@@ -144,25 +153,25 @@ const on = {
   },
 };
 
+// Waiting until a friend has picked up; from then on the chat, even while they're away
+// (their seat is kept and the link no longer works for anyone else).
 function render() {
   const friend = room.friend;
-  const status = $('#status'), helper = $('#helper');
-  let statusText, helperText = '';
-  if (!connected) statusText = 'The string went slack. Trying to reconnect…';
-  else if (!friend) {
-    statusText = 'Waiting on the other can…';
-    helperText = 'Share the link. The string pulls tight when your friend picks up.';
-  } else if (friend.online) statusText = 'Connected. The string is tight.';
-  else statusText = `${capitalize(friendName())} put the can down.`;
-  setText(status, statusText);
-  setText(helper, helperText);
-  $('#copy').classList.toggle('wiggle', connected && !friend && !copied);
-
-  $('#invite').hidden = !!friend; // the name box is for while you wait; the link chip always shows
-  $('#empty').textContent = friend ? '' : `${capitalize(friendName())} hasn't picked up yet.`;
-  $('#empty').hidden = !!friend;
-  const canTalk = connected && !!friend;
-  $('#text').disabled = $('#composer button').disabled = !canTalk;
+  const slack = 'The string went slack. Trying to reconnect…';
+  $('#text').disabled = $('#composer button').disabled = !(connected && friend);
+  show(friend ? 'chat' : 'waiting');
+  if (!friend) {
+    setText($('#status'), connected ? 'Waiting on the other can…' : slack);
+    setText($('#helper'), connected ? 'Share the link. The string pulls tight when your friend picks up.' : '');
+    $('#copy').classList.toggle('wiggle', connected && !copied);
+  } else {
+    const name = capitalize(friendName());
+    $('#friend-title').textContent = name;
+    let status = 'Connected. The string is tight.';
+    if (!connected) status = slack;
+    else if (!friend.online) status = `${name} put the can down.`;
+    setText($('#chat-status'), status);
+  }
   const here = connected && !!friend?.online;
   stage.set({ state: here ? 'taut' : 'slack', friendName: friend?.name, friendHere: here });
 }

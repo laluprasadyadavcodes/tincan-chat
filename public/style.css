@@ -187,7 +187,7 @@ h1, h2, p { margin: 0; }
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  background: var(--you-tint);
+  background: var(--friend-tint); /* the header names your friend */
   border-bottom: 2px solid var(--line);
 }
 .messages {
@@ -197,12 +197,14 @@ h1, h2, p { margin: 0; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 200px;
-  max-height: 50vh;
   overflow-y: auto;
 }
-.messages:empty { display: none; }
-.empty { padding: 24px 20px; text-align: center; }
+/* The chat screen fills the window: messages scroll, the message box stays at the bottom. */
+body.chatting { height: 100vh; height: 100dvh; min-height: 0; }
+body.chatting footer { display: none; }
+body.chatting main, #chat, #chat .pane { flex: 1; min-height: 0; }
+#chat .messages { flex: 1; min-height: 0; }
+.stage.thin svg { max-height: 120px; }
 .bubble {
   max-width: 80%;
   padding: 10px 16px;
@@ -255,7 +257,7 @@ h1, h2, p { margin: 0; }
   .display { font-size: 40px; line-height: 44px; }
   .title { font-size: 26px; line-height: 32px; }
   .stage svg { max-height: 120px; }
-  .messages { max-height: 45vh; }
+  .stage.thin svg { max-height: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -67,25 +67,33 @@
       </form>
     </section>
 
-    <section id="room" class="screen" hidden>
-      <p id="status" class="title" aria-live="polite"></p>
-      <p id="helper" class="body soft"></p>
+    <!-- Before your friend picks up: the link to share and your name. -->
+    <section id="waiting" class="screen center" hidden>
+      <div class="stack">
+        <h1 id="status" class="title" aria-live="polite"></h1>
+        <p id="helper" class="body-lg soft"></p>
+      </div>
       <div class="chip">
         <span id="link-text" class="link"></span>
         <button id="copy" class="btn ink" type="button">Copy link</button>
       </div>
-      <div id="invite" class="stack">
+      <div class="stack">
         <label class="label" for="my-name">Your name (optional)</label>
         <input id="my-name" class="field" maxlength="20" autocomplete="nickname">
       </div>
+    </section>
 
-      <section class="pane" aria-label="Chat">
+    <!-- Once your friend has picked up: only the chat. -->
+    <section id="chat" class="screen" hidden>
+      <section class="pane" aria-labelledby="friend-title">
         <div class="pane-head">
-          <h2 class="heading">You</h2>
+          <div>
+            <h2 id="friend-title" class="heading"></h2>
+            <p id="chat-status" class="caption soft" aria-live="polite"></p>
+          </div>
           <span id="typing" class="label" hidden></span>
         </div>
         <ol id="messages" class="messages" aria-live="polite"></ol>
-        <p id="empty" class="body soft empty"></p>
         <form id="composer" class="composer">
           <label class="sr-only" for="text">Message</label>
           <input id="text" class="field" maxlength="2000" autocomplete="off" placeholder="Talk into the can, press Enter">
