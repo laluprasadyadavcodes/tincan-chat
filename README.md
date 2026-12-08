@@ -4,6 +4,8 @@ A one-on-one chat with no accounts and no app. Make a room, send the link to a f
 and when they open it you're talking. When you both leave, the room and every message
 in it are gone.
 
+Link: https://tincan-chat.onrender.com 
+
 ## Run it
 
 Needs Node 20 or newer.
