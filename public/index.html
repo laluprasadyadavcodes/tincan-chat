@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tincan</title>
+  <meta name="description" content="No accounts. No app. Just a link.">
+  <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/" aria-label="Tincan, make a new room">
+      <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+        <rect class="mark-body" x="6" y="9" width="22" height="22" rx="5" />
+        <ellipse class="mark-lid" cx="17" cy="9" rx="11" ry="3.5" />
+        <path class="mark-string" d="M17 31 q0 5 7 5 q5 0 10 -2" />
+      </svg>
+      <span>tincan</span>
+    </a>
+    <button id="cut-open" class="btn ghost" type="button" hidden>Cut the string</button>
+  </header>
+
+  <main>
+    <div id="stage" class="stage"></div>
+
+    <section id="landing" class="screen center">
+      <h1 class="display-xl">Make a room.</h1>
+      <p class="body-lg">No accounts. No app. Just a link.</p>
+      <button id="make" class="btn you" type="button">Make a room</button>
+    </section>
+
+    <section id="pickup" class="screen center" hidden>
+      <h1 class="display">Someone wants to talk.</h1>
+      <form id="pickup-form" class="stack">
+        <label class="label" for="pickup-name">Your name (optional)</label>
+        <input id="pickup-name" class="field" maxlength="20" autocomplete="nickname">
+        <button class="btn you" type="submit">Pick up</button>
+      </form>
+    </section>
+
+    <section id="room" class="screen" hidden>
+      <p id="status" class="title" aria-live="polite"></p>
+      <p id="helper" class="body soft"></p>
+      <div class="chip">
+        <span id="link-text" class="link"></span>
+        <button id="copy" class="btn ink" type="button">Copy link</button>
+      </div>
+      <div id="invite" class="stack">
+        <label class="label" for="my-name">Your name (optional)</label>
+        <input id="my-name" class="field" maxlength="20" autocomplete="nickname">
+      </div>
+
+      <section class="pane" aria-label="Chat">
+        <div class="pane-head">
+          <h2 class="heading">You</h2>
+          <span id="typing" class="label" hidden></span>
+        </div>
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <p id="empty" class="body soft empty"></p>
+        <form id="composer" class="composer">
+          <label class="sr-only" for="text">Message</label>
+          <input id="text" class="field" maxlength="2000" autocomplete="off" placeholder="Talk into the can, press Enter">
+          <button class="btn you" type="submit">Send</button>
+        </form>
+      </section>
+    </section>
+
+    <section id="ended" class="screen center" hidden>
+      <h1 id="ended-title" class="display"></h1>
+      <p id="ended-helper" class="body-lg"></p>
+      <button id="again" class="btn ink" type="button">Make a new room</button>
+    </section>
+  </main>
+
+  <footer class="caption soft">Rooms close when everyone leaves. We don't keep your messages.</footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="cut-dialog" class="dialog" aria-labelledby="cut-title">
+    <form method="dialog" class="stack">
+      <h2 id="cut-title" class="heading">Cut the string?</h2>
+      <p class="body">This closes the room for both of you.</p>
+      <div class="row">
+        <button class="btn ghost" value="keep">Keep talking</button>
+        <button class="btn you" value="cut">Cut</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

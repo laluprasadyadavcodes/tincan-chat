@@ -1,0 +1,229 @@
+/* Tincan brand tokens (Tincan Brand Guidelines v1). Dark mode comes in milestone 5. */
+@font-face { font-family: 'Fredoka'; src: url(/fonts/fredoka.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: 'DM Sans'; src: url(/fonts/dm-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --ground: #d9f2e6;
+  --paper: #ffffff;
+  --mist: #eef1f5;
+  --ink: #14213d;
+  --ink-soft: #33415c;
+  --line: #14213d;
+  --shadow-ink: #14213d;
+  --you: #ff6b4a;
+  --you-tint: #ffe1d8;
+  --on-you: #14213d;
+  --friend: #3d5afe;
+  --friend-soft: #7d93ff;
+  --friend-tint: #dfe4ff;
+  --on-friend: #ffffff;
+  --tin-hi: #e9edf2;
+  --tin: #b8c1cc;
+  --tin-lo: #8a95a3;
+  --tin-hole: #2b313b;
+  --focus: #3d5afe;
+  --snap: #c62f1f;
+
+  --display: 'Fredoka', 'DM Sans', system-ui, sans-serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  --radius-card: 22px;
+  --radius-bubble: 18px;
+  --radius-tail: 4px;
+  --shadow-pop: 3px 3px 0 var(--shadow-ink);
+  --shadow-card: 5px 5px 0 var(--shadow-ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ground); }
+body {
+  margin: 0 auto;
+  max-width: 760px;
+  min-height: 100vh;
+  padding: 16px 40px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 15px/22px var(--body);
+}
+main { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, p { margin: 0; }
+
+/* Type scale */
+.display-xl { font: 700 88px/0.95 var(--display); letter-spacing: -2px; }
+.display { font: 700 56px/60px var(--display); letter-spacing: -1px; }
+.title { font: 700 34px/40px var(--display); letter-spacing: -0.5px; }
+.heading { font: 600 22px/28px var(--display); }
+.body-lg { font: 500 17px/26px var(--body); }
+.body { font: 400 15px/22px var(--body); }
+.link { font: 700 15px/20px var(--body); }
+.label { font: 700 13px/18px var(--body); }
+.caption { font: 500 12px/16px var(--body); }
+.soft { color: var(--ink-soft); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Header and logo */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; border-radius: 8px; }
+.logo span { font: 700 26px/1 var(--display); letter-spacing: -0.5px; }
+.mark-body { fill: var(--paper); stroke: var(--line); stroke-width: 3; }
+.mark-lid { fill: var(--you); stroke: var(--line); stroke-width: 3; }
+.mark-string { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+
+/* Screens */
+.screen { display: flex; flex-direction: column; gap: 16px; }
+.center { align-items: center; text-align: center; }
+.stack { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.center .stack { align-items: center; }
+.row { display: flex; gap: 12px; justify-content: flex-end; width: 100%; }
+
+/* Buttons: pills with a hard shadow; pressing drops them onto it */
+.btn {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font: 600 16px/20px var(--display);
+  cursor: pointer;
+  box-shadow: var(--shadow-pop);
+  transition: transform 150ms ease, box-shadow 80ms;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); }
+.btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; transition-duration: 80ms; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.you { background: var(--you); color: var(--on-you); }
+.btn.friend { background: var(--friend); color: var(--on-friend); }
+.btn.ink { background: var(--ink); color: var(--paper); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+#make { font-size: 20px; padding: 14px 32px; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Inputs */
+.field {
+  min-height: 44px;
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 15px/21px var(--body);
+}
+.field::placeholder { color: var(--ink-soft); }
+
+/* Link chip: the room link, always visible while you're in a room */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 4px 4px 4px 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+}
+.chip .link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .btn { box-shadow: none; white-space: nowrap; flex-shrink: 0; }
+
+/* String stage */
+.stage svg { display: block; width: 100%; height: auto; max-height: 240px; }
+.can-tin { fill: var(--tin); }
+.can-hi { fill: var(--tin-hi); stroke: var(--line); stroke-width: 2; }
+.can-hole { fill: var(--tin-hole); }
+.can-ridge { stroke: var(--tin-lo); stroke-width: 1.5; }
+.can-edge { stroke: var(--line); stroke-width: 2; fill: none; }
+.can-label-you { fill: var(--you); stroke: var(--line); stroke-width: 2; }
+.can-label-friend { fill: var(--friend-soft); stroke: var(--line); stroke-width: 2; }
+.can-text { font: 700 18px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.string { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+.friend-can { transition: opacity 200ms; }
+.friend-can.away { opacity: 0.3; }
+
+/* Chat pane */
+.pane {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--you-tint);
+  border-bottom: 2px solid var(--line);
+}
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.messages:empty { display: none; }
+.empty { padding: 24px 20px; text-align: center; }
+.bubble {
+  max-width: 80%;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-bubble);
+  font: 500 15px/21px var(--body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bubble.you { align-self: flex-end; background: var(--you); color: var(--on-you); border-bottom-right-radius: var(--radius-tail); }
+.bubble.friend { align-self: flex-start; background: var(--mist); color: var(--ink); border-bottom-left-radius: var(--radius-tail); }
+.composer { display: flex; gap: 12px; padding: 14px 20px; border-top: 2px solid var(--line); }
+.composer .field { max-width: none; flex: 1; }
+
+/* Toast and dialog */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  font: 600 16px/20px var(--display);
+}
+.dialog {
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.dialog::backdrop { background: rgb(20 33 61 / 0.4); }
+
+@media (max-width: 600px) {
+  body { padding: 12px 16px 20px; }
+  .display-xl { font-size: 56px; letter-spacing: -1px; }
+  .display { font-size: 40px; line-height: 44px; }
+  .title { font-size: 26px; line-height: 32px; }
+  .stage svg { max-height: 120px; }
+  .messages { max-height: 45vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:hover:not(:disabled) { transition: none; transform: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
